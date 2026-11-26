@@ -10,7 +10,7 @@ export interface Movimentacao {
   valor: number;
   tipo: TipoMov;
   categoria: string;
-  data: string; // ISO
+  data: string; 
 }
 
 export interface Saldo {

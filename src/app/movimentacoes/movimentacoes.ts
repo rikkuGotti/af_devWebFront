@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -19,6 +19,8 @@ const CORES = ['#2e86de', '#e67e22', '#27ae60', '#8e44ad', '#e74c3c', '#16a085',
 })
 export class Movimentacoes implements OnInit {
   private api = inject(MovimentacoesService);
+  // Projeto zoneless: avisa o Angular para atualizar a tela após respostas da API
+  private cdr = inject(ChangeDetectorRef);
 
   readonly categorias = ['Salário', 'Alimentação', 'Transporte', 'Moradia', 'Lazer', 'Saúde', 'Educação', 'Outros'];
 
@@ -31,11 +33,9 @@ export class Movimentacoes implements OnInit {
   salvando = false;
   erro = '';
 
-  // filtros
   filtroTipo = '';
   filtroCategoria = '';
 
-  // formulário (serve para criar e editar)
   editandoId: string | null = null;
   descricao = '';
   valor: number | null = null;
@@ -63,26 +63,39 @@ export class Movimentacoes implements OnInit {
       next: (xs) => {
         this.movimentacoes = xs;
         this.carregando = false;
+        this.cdr.markForCheck();
       },
       error: (e) => {
         this.erro = e.message ?? 'Falha ao carregar';
         this.carregando = false;
+        this.cdr.markForCheck();
       },
     });
   }
 
   carregarSaldo() {
     this.api.saldo().subscribe({
-      next: (s) => (this.saldo = s),
-      error: (e) => (this.erro = e.message ?? 'Falha ao carregar saldo'),
+      next: (s) => {
+        this.saldo = s;
+        this.cdr.markForCheck();
+      },
+      error: (e) => {
+        this.erro = e.message ?? 'Falha ao carregar saldo';
+        this.cdr.markForCheck();
+      },
     });
   }
 
-  // Bônus: gráfico de pizza das despesas por categoria (CSS conic-gradient, sem biblioteca)
   carregarGrafico() {
     this.api.porCategoria('despesa').subscribe({
-      next: (dados: TotalCategoria[]) => this.montarPizza(dados),
-      error: (e) => (this.erro = e.message ?? 'Falha ao carregar gráfico'),
+      next: (dados: TotalCategoria[]) => {
+        this.montarPizza(dados);
+        this.cdr.markForCheck();
+      },
+      error: (e) => {
+        this.erro = e.message ?? 'Falha ao carregar gráfico';
+        this.cdr.markForCheck();
+      },
     });
   }
 
@@ -133,10 +146,12 @@ export class Movimentacoes implements OnInit {
         this.cancelarEdicao();
         this.salvando = false;
         this.carregarTudo();
+        this.cdr.markForCheck();
       },
       error: (e) => {
         this.erro = e.error?.error ?? e.message ?? 'Falha ao salvar';
         this.salvando = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -164,7 +179,10 @@ export class Movimentacoes implements OnInit {
     if (!id || !confirm('Excluir esta movimentação?')) return;
     this.api.excluir(id).subscribe({
       next: () => this.carregarTudo(),
-      error: (e) => (this.erro = e.message ?? 'Falha ao excluir'),
+      error: (e) => {
+        this.erro = e.message ?? 'Falha ao excluir';
+        this.cdr.markForCheck();
+      },
     });
   }
 }

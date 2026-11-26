@@ -1,12 +1,19 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [RouterOutlet],
+  template: `
+    <header class="topo"><h1>Gestor Financeiro Pessoal</h1></header>
+    <main><router-outlet /></main>
+  `,
+  styles: [
+    `
+      .topo { background: #0f3d5e; color: #fff; padding: 12px 24px; }
+      .topo h1 { margin: 0; font-size: 1.4rem; }
+      main { max-width: 960px; margin: 0 auto; padding: 16px; font-family: system-ui, sans-serif; }
+    `,
+  ],
 })
-export class App {
-  protected readonly title = signal('frontend');
-}
+export class App {}
